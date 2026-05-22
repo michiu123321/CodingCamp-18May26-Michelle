@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Do Life Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header__brand">
+      <h1 class="header__title">To Do Life Dashboard</h1>
+    </div>
+    <div class="header__controls">
+      <button id="btn-settings" class="btn btn--icon" aria-label="Settings" title="Settings">⚙️</button>
+      <button id="btn-theme" class="btn btn--icon" aria-label="Toggle theme" title="Toggle Light/Dark">🌙</button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN GRID ===== -->
+  <main class="dashboard">
+
+    <!-- GREETING (col 1-2, row 1) -->
+    <section class="card card--greeting" aria-label="Greeting">
+      <p id="greeting-text" class="greeting-text"></p>
+      <p id="datetime-text" class="datetime-text"></p>
+    </section>
+
+    <!-- TO-DO LIST (col 3, rows 1-2) -->
+    <section class="card card--todo" aria-label="To-Do List">
+      <h2 class="card__title">To-Do List</h2>
+
+      <div class="todo__input-row">
+        <input
+          type="text"
+          id="todo-input"
+          class="input"
+          placeholder="Add a new task…"
+          maxlength="120"
+          aria-label="New task"
+        />
+        <button id="btn-add-todo" class="btn btn--primary">Add</button>
+      </div>
+
+      <div class="todo__toolbar">
+        <label for="todo-sort" class="sr-only">Sort tasks</label>
+        <select id="todo-sort" class="select">
+          <option value="default">Sort: Default</option>
+          <option value="az">Sort: A → Z</option>
+          <option value="za">Sort: Z → A</option>
+          <option value="done">Sort: Done last</option>
+        </select>
+        <button id="btn-clear-done" class="btn btn--ghost btn--sm">Clear done</button>
+      </div>
+
+      <ul id="todo-list" class="todo__list" aria-live="polite"></ul>
+    </section>
+
+    <!-- FOCUS TIMER (col 1, row 2) -->
+    <section class="card card--timer" aria-label="Focus Timer">
+      <h2 class="card__title" id="timer-card-title">Focus Timer</h2>
+      <div class="timer__tabs">
+        <button class="timer__tab is-active" data-mode="pomodoro">Pomodoro</button>
+        <button class="timer__tab" data-mode="normal">Timer</button>
+      </div>
+      <div class="timer__display" id="timer-display">25:00</div>
+      <div class="timer__controls">
+        <button id="btn-start" class="btn btn--primary">Start</button>
+        <button id="btn-stop" class="btn btn--secondary">Stop</button>
+        <button id="btn-reset" class="btn btn--ghost">Reset</button>
+      </div>
+      <div class="timer__presets" id="timer-presets" hidden>
+        <button class="timer__preset is-active" data-mins="25">Focus · 25m</button>
+        <button class="timer__preset" data-mins="15">Short Break · 15m</button>
+        <button class="timer__preset" data-mins="5">Long Break · 5m</button>
+      </div>
+      <p class="timer__label" id="timer-label">Focus</p>
+    </section>
+
+    <!-- QUICK LINKS (col 2, row 2) -->
+    <section class="card card--links" aria-label="Quick Links">
+      <h2 class="card__title">Quick Links</h2>
+
+      <div class="links__input-row">
+        <input
+          type="text"
+          id="link-name-input"
+          class="input"
+          placeholder="Label"
+          maxlength="30"
+          aria-label="Link label"
+        />
+        <input
+          type="url"
+          id="link-url-input"
+          class="input"
+          placeholder="https://…"
+          aria-label="Link URL"
+        />
+        <button id="btn-add-link" class="btn btn--primary">Add</button>
+      </div>
+
+      <div id="links-grid" class="links__grid" aria-live="polite"></div>
+    </section>
+
+  </main>
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal__backdrop"></div>
+    <div class="modal__box">
+      <div class="modal__header">
+        <h2 id="modal-title" class="modal__title">Settings</h2>
+        <button id="btn-close-modal" class="btn btn--icon" aria-label="Close settings">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label for="setting-name" class="form-label">Your Name</label>
+          <input type="text" id="setting-name" class="input" placeholder="e.g. Alex" maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label for="setting-pomodoro" class="form-label">Pomodoro Duration (minutes)</label>
+          <input type="number" id="setting-pomodoro" class="input" min="1" max="120" value="25" />
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button id="btn-save-settings" class="btn btn--primary">Save</button>
+        <button id="btn-cancel-settings" class="btn btn--ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EDIT TASK MODAL ===== -->
+  <div id="edit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title" hidden>
+    <div class="modal__backdrop"></div>
+    <div class="modal__box">
+      <div class="modal__header">
+        <h2 id="edit-modal-title" class="modal__title">Edit Task</h2>
+        <button id="btn-close-edit-modal" class="btn btn--icon" aria-label="Close edit">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label for="edit-task-input" class="form-label">Task</label>
+          <input type="text" id="edit-task-input" class="input" maxlength="120" />
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button id="btn-save-edit" class="btn btn--primary">Save</button>
+        <button id="btn-cancel-edit" class="btn btn--ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
